@@ -26,6 +26,8 @@ const pageHtml = renderTopic(dir).replaceAll('"/_vendor/', '"' + pathToFileURL(p
 const chrome = process.env.CHROME || [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   '/Applications/Chromium.app/Contents/MacOS/Chromium',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   '/usr/bin/google-chrome',
   '/usr/bin/chromium',
 ].find((p) => fs.existsSync(p));
@@ -695,8 +697,8 @@ let total = 0;
 for (const [label, size] of [['宽屏', '1500,900'], ['中等窗口', '1143,1000'], ['大屏', '2048,1100'], ['手机', '390,844']]) {
   let dom = '';
   try {
-    dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--window-size=${size}`, '--virtual-time-budget=20000', '--dump-dom', 'file://' + file],
-      { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], timeout: 120000 });
+    dom = execFileSync(chrome, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--user-data-dir=${path.join(tmp, 'chrome-' + size.replace(',', '-'))}`, `--window-size=${size}`, '--virtual-time-budget=20000', '--dump-dom', pathToFileURL(file).href],
+      { windowsHide: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], timeout: 120000 });
   } catch (e) {
     console.error(`${label}：Chrome 没跑完（${e.message.split('\n')[0]}）`);
     total++;
@@ -712,5 +714,5 @@ for (const [label, size] of [['宽屏', '1500,900'], ['中等窗口', '1143,1000
   console.log(`${label}（${size.replace(',', '×')}）：${uniq.length} 处问题`);
   for (const x of uniq) console.log(`- [${x.where}] ${x.kind}${x.detail ? '：' + x.detail : ''}`);
 }
-fs.rmSync(tmp, { recursive: true, force: true });
+for (let i = 0; i < 30; i++) { try { fs.rmSync(tmp, { recursive: true, force: true }); break; } catch { await new Promise(r => setTimeout(r, 200)); } }
 process.exit(total ? 1 : 0);

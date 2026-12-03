@@ -1,5 +1,9 @@
 # Vibe Learning：给维护它的 AI 看
 
+## Windows 扩展
+
+本分支基于上游 `codex` 分支。Mac 的安装器和后端保持原有路径；Windows 使用 `install-windows.ps1`、`setup-windows.mjs`、`platform.mjs` 和 `codex-agent.mjs`。Windows 后端通过宿主提供有路径检查的文本资料读写工具，不启用命令执行；其文件权限与下面的 Mac 沙箱实现不同，见 `docs/windows.md`。修改 Windows 启动、进程停止或 CLI 解析后，运行 `npm test`，并在独立目录验证安装与更新。
+
 新开一个会话，先读这一页：产品是什么、怎么运转、改东西要守的规矩。在这个目录里开 Codex 会话，它会自动读到这一页。给人看的说明在 `README.md`；页面和回答为什么是现在这样，在 `docs/design.md`。
 
 **本机如果有 `local/` 文件夹**（不进 git），里面是维护者自己的笔记，先读 `local/NOTES.md`，它补充、也优先于这一页。
