@@ -17,6 +17,9 @@ test('project reads, approved sources and files-only writes enforce real directo
     const tools = fileAccess(project, [source]);
     assert.match(tools.read_file({ path: 'topic.json' }), /测试/);
     assert.equal(tools.read_file({ path: path.join(source, 'lesson.txt') }), 'approved lesson');
+    const alias = path.join(temp, 'source-alias');
+    fs.symlinkSync(source, alias, process.platform === 'win32' ? 'junction' : 'dir');
+    assert.equal(tools.read_file({ path: path.join(alias, 'lesson.txt') }), 'approved lesson');
     assert.throws(() => tools.read_file({ path: '../outside.txt' }), /outside/);
     assert.throws(() => tools.write_file({ path: 'topic.json', text: 'overwrite' }), /outside/);
     assert.throws(() => tools.write_file({ path: 'files/../../outside.txt', text: 'overwrite' }), /outside/);

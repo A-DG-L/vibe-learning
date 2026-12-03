@@ -20,7 +20,6 @@ export function fileAccess(cwd, sourceDirs = [], wide = false) {
     // Reject NTFS alternate data streams and device path spellings.
     if (process.platform === 'win32' && (target.slice(2).includes(':') || target.startsWith('\\\\'))) throw new Error('Path denied');
     const allowed = write ? [files] : roots;
-    if (!(wide && !write) && !allowed.some((r) => inside(r, target))) throw new Error('Path outside learning project');
     // Check existing ancestors too, so junctions/symlinks cannot escape the allowed roots.
     let existing = target;
     while (!fs.existsSync(existing)) {
@@ -29,8 +28,9 @@ export function fileAccess(cwd, sourceDirs = [], wide = false) {
       existing = parent;
     }
     const real = fs.realpathSync(existing);
-    if (!(wide && !write) && !allowed.some((r) => inside(r, real) || (write && real === root && existing === files))) {
-      throw new Error('Symlink outside allowed directory');
+    const canonical = path.resolve(real, path.relative(existing, target));
+    if (!(wide && !write) && !allowed.some((r) => inside(r, canonical))) {
+      throw new Error(allowed.some(r => inside(r, target)) ? 'Symlink outside allowed directory' : 'Path outside learning project');
     }
     return target;
   }
