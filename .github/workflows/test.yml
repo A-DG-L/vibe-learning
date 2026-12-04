@@ -17,6 +17,9 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - name: Browser layout and interaction checks
+        if: runner.os == 'Linux'
+        run: node check.mjs test-fixtures/layout
       - name: Windows PowerShell installation and update
         if: runner.os == 'Windows'
         shell: powershell
