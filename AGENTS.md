@@ -38,7 +38,9 @@
 5. 收通知：`item/agentMessage/delta` 是正在写的字（交给 `onDelta`，页面边收边画）；`item/started` 里 `commandExecution`、`webSearch`、`fileChange` 是在查资料（交给 `onStatus`，之前写的字作废）；`error` 带 `willRetry: true` 是在重连；`turn/completed` 结束，`turn.status` 是 `completed`、`failed` 或 `interrupted`，失败时看 `turn.error.codexErrorInfo` 换成页面认识的错（`codexError()`）。
 6. 结束就关掉进程。它要是发来请求（提问、要权限），一律回错误：页面上没人能答。
 
-`app-server` 的接口标着实验性。Codex 升级后页面答不出来，先看 `~/.vibe-learning/server.log`，再用 `codex app-server generate-ts --out <临时目录>` 生成当前版本的接口定义，对照上面几步改 `startAgent()`。不用 `codex exec --json`：它只在一段话写完后才交出来，页面没法边收边画。
+本实现用到了 `app-server` 的实验性接口。Codex 升级后页面答不出来，先看 `~/.vibe-learning/server.log`，再用 `codex app-server generate-ts --out <临时目录>` 生成当前版本的接口定义，对照上面几步改 `startAgent()`。
+
+`codex exec --json` 会流式输出 JSONL 执行事件，不能笼统称为“不支持流式”。执行事件流与回答文字增量是两回事：接入 `exec` 时，需要按目标 CLI 版本验证实际收到的消息事件及其文本更新粒度；收到完整回答后仍然可以正常渲染和保存 SVG。当前实现采用 `app-server` 明确提供的 `item/agentMessage/delta` 来支持边接收边绘制，Windows 后端还通过该接口接入宿主文件工具。接口选择及依据见 [设计记录](docs/design.md#页面里的-ai)。
 
 测提问不用花额度：Codex 能接自己配的模型服务。起一个假的 Responses 接口（收 `POST /v1/responses`，回 `response.created`、`response.output_item.added`、`response.output_text.delta`、`response.output_item.done`、`response.completed` 这几种 SSE 事件），再用一个临时的 `CODEX_HOME`，里面的 `config.toml` 写 `model_provider` 指向它（`wire_api = "responses"`），另起一个测试服务（见「测试」）去问。
 

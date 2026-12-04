@@ -84,7 +84,7 @@ Vibe Learning 的页面和回答为什么是现在这样。多数是在真实使
 
 页面把问题发给服务，服务起一个本机的 `codex app-server`，用学习者自己 Codex 的登录、额度和默认模型。每问一次起一个，问完关掉；会话是临时的（`ephemeral`），不进他 Codex 的历史记录。
 
-- **为什么用 `app-server` 不用 `codex exec`**：`codex exec --json` 要等一段话写完才交出来，页面就只能干等一两分钟、最后一下子出来；`app-server` 边写边发（`item/agentMessage/delta`），页面才能边收边画。代价是它的接口标着「实验性」，Codex 升级后可能要跟着改（见 `AGENTS.md`「Codex 怎么接的」）。
+- **为什么当前采用 `app-server`**：`codex exec --json` 会持续输出 JSONL 执行事件，包括线程、轮次和消息事件；“事件在流动”不等于“回答文字逐字返回”。接入时应按目标 CLI 版本验证消息文本的更新粒度：如果只收到完整消息，就在消息完成后渲染，仍能生成和保存 SVG。当前实现采用 `app-server` 明确提供的 `item/agentMessage/delta` 来支持文字和图的增量展示，Windows 后端还通过该接口接入宿主文件工具。纯问答的 `exec` 入口可以作为独立方案评估。我们使用的部分 app-server 接口需要实验性功能，升级后仍可能需要适配（见 `AGENTS.md`「Codex 怎么接的」）。参考官方的 [非交互模式输出说明](https://developers.openai.com/codex/noninteractive/#make-output-machine-readable) 和 [App Server 文字增量事件](https://developers.openai.com/codex/app-server/#item-deltas)。
 - **换掉 Codex 默认的说明**：Codex 默认把自己当成写代码的助手，要求用 Markdown、写文件路径这类格式，和回答格式冲突。`baseInstructions` 换成几句导师的说明，回答格式和材料照旧放在用户消息里。
 - **关掉用不着的**：他自己配的 MCP 服务、技能（包括 Vibe Learning 这个技能本身）、连别的应用、开浏览器、控制电脑、子任务、生图这些，只在这一次会话里关掉，不改他的设置。少一个工具，被网页里藏着的话骗了就少一种坏事能做。改不掉的：他 `~/.codex/AGENTS.md` 里的全局说明还会带上。
 - **能做的**：上网查（Codex 自带的网页搜索，`web_search = "live"`）；运行只读的命令读文件；往这个项目的 `files/` 里写。

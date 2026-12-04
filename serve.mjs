@@ -503,7 +503,8 @@ async function ask(req, res, dir) {
 // 每次提问（开题也一样）起一个 `codex app-server`，用 JSON-RPC 走标准输入输出：
 //   initialize → config/read、skills/list（找出要关掉的 MCP 和技能）→ thread/start（临时会话，不存记录）→ turn/start
 // 它边写边发 item/agentMessage/delta，转给页面；turn/completed 以后关掉进程。
-// 不用 `codex exec --json`：它只在一段话写完后才交出来，页面就没法边收边画。
+// `codex exec --json` 也提供事件流；事件流不等于回答文字增量，需按目标 CLI 版本验证消息粒度。
+// 本实现使用 app-server 的文字增量事件支持边收边画；Windows 后端还接入宿主文件工具。
 // tools：learn（回答问题：能读、能上网查，可写 files/ 和临时目录）、research（开题：能读、能上网查，不写）、none（不用工具）。
 // 返回 { done: Promise<{ text, model } 或 { error, message, text }>, kill }
 const CODEX = process.env.VIBE_LEARNING_CODEX || 'codex';
